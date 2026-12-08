@@ -1,0 +1,11 @@
+/* obchodní podmínky */
+.legal{background:#fff;font-size:15px;padding:56px 0}
+.legal h2{font-size:clamp(24px,3vw,32px)}
+.legal h3{font-size:20px;margin:30px 0 10px}
+.legal h4{font-family:var(--bold);font-weight:400;font-size:16px;margin:18px 0 6px}
+.legal h5{font-family:var(--bold);font-weight:400;font-size:15px;margin:14px 0 4px;color:var(--muted)}
+.legal p{margin-bottom:10px;color:var(--muted);max-width:860px}
+.legal ul{margin:0 0 10px 22px;color:var(--muted);max-width:860px}
+.legal a{color:var(--accent-ink)}
+.legal .toc{columns:2;margin:18px 0 8px 22px;font-family:var(--bold)}
+@media(max-width:860px){.legal .toc{columns:1}}

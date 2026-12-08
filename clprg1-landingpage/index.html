@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code – autonomní agentní vývoj &amp; MCP integrace (CLPRG1) | Školení ICT Pro</title>
+<meta name="description" content="Dvoudenní praktický kurz pro vývojáře: Claude Code v IDE i CLI, CLAUDE.md, guardrails, hooks, skills, MCP servery a multi-agentní workflow. Praha, hybridně. Certifikát ICT Pro.">
+<meta property="og:title" content="Claude Code v reálném vývojovém workflow">
+<meta property="og:description" content="2denní praktický kurz pro vývojáře: agentní vývoj, hooks, skills, MCP integrace a multi-agentní přístup.">
+<meta property="og:type" content="website">
+<style>
+@font-face{font-family:vag-black;src:url("fonts/vag-rounded-ce-black.woff2") format("woff2");font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:vag-bold;src:url("fonts/vag-rounded-ce-bold.woff2") format("woff2");font-weight:normal;font-style:normal;font-display:swap}
+:root{
+  /* barvy a fonty převzaté z www.skoleni-ict.cz */
+  --bg:#f4f3f2; --ink:#381a0c; --muted:#6b4f40; --line:#e0d9d1;
+  --accent:#ecac00; --accent-d:#fab90f; --accent-ink:#8a5f00; --brown:#563b2c; --dark:#381a0c; --card:#ffffff; --soft:#fff0cd;
+  --head:vag-black,Arial,sans-serif; --bold:vag-bold,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:arial,helvetica,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:17px}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+section{padding:76px 0}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.15;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:14px}
+.lead{color:var(--muted);font-size:19px;max-width:700px}
+.eyebrow{display:inline-block;font-family:var(--bold);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);padding-bottom:4px;border-bottom:3px solid var(--accent);margin-bottom:14px}
+.btn{display:inline-block;background:var(--accent);color:var(--ink);text-decoration:none;font-family:var(--head);text-transform:uppercase;letter-spacing:.03em;padding:15px 28px;border-radius:0;border:2px solid var(--accent);transition:.15s}
+.btn:hover{background:var(--accent-d);border-color:var(--accent-d)}
+.btn.ghost{background:transparent;border-color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:#fff}
+.btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.dark:hover{background:var(--brown);border-color:var(--brown)}
+
+header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none}
+.brand img{height:38px;width:auto;display:block}
+.brand small{font-family:var(--bold);font-size:13px;color:var(--muted);padding-left:14px;border-left:2px solid var(--accent);line-height:1.2}
+header .btn{padding:9px 20px;font-size:15px}
+
+.hero{padding:70px 0 80px}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+h1{font-size:clamp(34px,5.2vw,56px);margin-bottom:20px}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--accent) 62%)}
+.hero .lead{margin-bottom:30px}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+.facts{display:flex;gap:22px;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.facts b{color:var(--ink)}
+
+.term{background:var(--dark);border-radius:8px;padding:22px;color:#eee;font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.7;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)}
+.term .dots{display:flex;gap:6px;margin-bottom:14px}
+.term .dots i{width:10px;height:10px;border-radius:50%;background:#6b4f40}
+.term .p{color:var(--accent)}
+.term .c{color:#d9c9bc}
+.term .ok{color:#8bd49c}
+
+.band{background:var(--dark);color:#fff;padding:34px 0}
+.band .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;text-align:center}
+.band b{display:block;font-family:var(--head);font-weight:400;font-size:30px;color:var(--accent)}
+.band span{font-size:14px;color:#d9c9bc}
+
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:38px}
+.card{background:var(--card);border:1px solid var(--line);padding:26px}
+.card h3{font-size:19px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:16px}
+.alt{background:var(--soft)}
+
+.outs{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:34px}
+.outs li{background:#fff;border:1px solid var(--line);padding:16px 20px 16px 48px;position:relative;font-size:16px}
+.outs li::before{content:"✓";position:absolute;left:20px;top:16px;color:var(--accent-ink);font-weight:700}
+
+.aud{list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:34px}
+.aud li{background:#fff;border:1px solid var(--line);padding:18px 20px;font-family:var(--bold);font-size:17px}
+.note{margin-top:26px;background:#fff;border-left:4px solid var(--accent);padding:16px 20px;font-size:16px;color:var(--muted);max-width:760px}
+.note b{color:var(--ink)}
+
+details{background:#fff;border:1px solid var(--line);margin-bottom:12px;overflow:hidden}
+summary{cursor:pointer;list-style:none;padding:18px 22px;font-family:var(--bold);display:flex;justify-content:space-between;align-items:center;gap:14px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;color:var(--accent-ink);line-height:1}
+details[open] summary::after{content:"–"}
+details ul{padding:0 22px 20px 44px;color:var(--muted);font-size:16px}
+details li{margin-bottom:5px}
+.num{color:var(--accent-ink);margin-right:10px}
+.faq details p{padding:0 22px 20px;color:var(--muted);font-size:16px}
+
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);margin-top:34px}
+th,td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--line)}
+th{background:var(--soft);font-family:var(--bold);font-weight:400;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;font-family:var(--bold);font-size:13px;padding:4px 11px;background:var(--accent);color:var(--ink)}
+td .btn{padding:8px 18px;font-size:14px}
+td small{display:block;color:var(--muted)}
+.price{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:34px}
+.price .big{background:var(--dark);color:#fff;border-color:var(--dark)}
+.price .big p{color:#d9c9bc}
+.amount{font-family:var(--head);font-size:46px;color:var(--accent);margin:6px 0}
+.amount small{font-family:arial,sans-serif;font-size:17px;color:#d9c9bc}
+.price ul{list-style:none}
+.price li{padding:6px 0;font-size:16px}
+.price li::before{content:"✓";color:var(--accent-ink);font-weight:700;margin-right:10px}
+.small{margin-top:18px;color:var(--muted);font-size:15px}
+
+.final{background:var(--accent);text-align:center}
+.final p{max-width:600px;margin:0 auto 28px;font-size:19px}
+.final .cta-row{justify-content:center;margin-bottom:0}
+.contact{margin-top:26px;font-size:16px}
+.contact a{font-weight:700}
+
+footer{background:var(--dark);color:#bfae9f;padding:34px 0;font-size:14px}
+footer a{color:#fff}
+
+@media(max-width:860px){
+  .hero-grid,.price{grid-template-columns:1fr}
+  .grid3,.outs,.aud{grid-template-columns:1fr}
+  .band .wrap{grid-template-columns:repeat(2,1fr)}
+  section{padding:56px 0}
+  .brand small{display:none}
+  th:nth-child(3),td:nth-child(3){display:none}
+  th,td{padding:12px;font-size:15px}
+}
+/* obchodní podmínky */
+.legal{background:#fff;font-size:15px;padding:56px 0}
+.legal h2{font-size:clamp(24px,3vw,32px)}
+.legal h3{font-size:20px;margin:30px 0 10px}
+.legal h4{font-family:var(--bold);font-weight:400;font-size:16px;margin:18px 0 6px}
+.legal h5{font-family:var(--bold);font-weight:400;font-size:15px;margin:14px 0 4px;color:var(--muted)}
+.legal p{margin-bottom:10px;color:var(--muted);max-width:860px}
+.legal ul{margin:0 0 10px 22px;color:var(--muted);max-width:860px}
+.legal a{color:var(--accent-ink)}
+.legal .toc{columns:2;margin:18px 0 8px 22px;font-family:var(--bold)}
+@media(max-width:860px){.legal .toc{columns:1}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="https://www.skoleni-ict.cz/"><img src="assets/ictpro-logotype.svg" alt="ICT Pro" width="137" height="38"><small>Školení<br>a kurzy</small></a>
+    <a class="btn" href="#terminy">Vybrat termín</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">2denní praktický kurz · CLPRG1</span>
+      <h1>Claude Code v&nbsp;reálném vývoji. <em>Řízeně, ne naslepo.</em></h1>
+      <p class="lead">Praktický kurz pro zkušené vývojáře: práce s agentem nad skutečnými vývojářskými úlohami, od CLAUDE.md a guardrails po hooks, skills, MCP servery a multi-agentní workflow.</p>
+      <div class="cta-row">
+        <a class="btn" href="#terminy">Zobrazit termíny</a>
+        <a class="btn ghost" href="#osnova">Osnova kurzu</a>
+      </div>
+      <div class="facts">
+        <span><b>Praha</b>, hybridně</span>
+        <span><b>2 dny</b>, 9:00–17:00</span>
+        <span><b>15 800 Kč</b> bez DPH</span>
+      </div>
+    </div>
+    <div class="term" aria-hidden="true">
+      <div class="dots"><i></i><i></i><i></i></div>
+      <div><span class="p">$</span> claude</div>
+      <div class="c"># kontext: CLAUDE.md + memory</div>
+      <div><span class="p">&gt;</span> /plan  Přidej validaci formuláře</div>
+      <div class="c"># agent navrhne plán, vy ho schválíte</div>
+      <div><span class="p">&gt;</span> Nejdřív napiš testy (TDD)</div>
+      <div class="ok">✓ hook PostToolUse: lint + format</div>
+      <div class="ok">✓ pull request přes gh CLI</div>
+    </div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <div><b>2 dny</b><span>9:00–17:00, převaha praxe</span></div>
+    <div><b>IDE i CLI</b><span>VS Code / JetBrains a terminál</span></div>
+    <div><b>MCP</b><span>použití i vlastní server</span></div>
+    <div><b>Certifikát</b><span>ICT Pro po absolvování</span></div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Proč kurz</span>
+    <h2>Agent v týmu potřebuje pravidla a kontrolu</h2>
+    <p class="lead">Nejde o efektní „vibe coding“. Kurz ukazuje, jak Claude Code zapojit do každodenní práce vývojového týmu tak, aby výstupy šlo kontrolovat, testovat a bezpečně začlenit do projektu.</p>
+    <div class="grid3">
+      <div class="card"><h3>Praxe na projektech</h3><p>Pracujete s připravenými fragmenty kódu a projekty: code review, testování, pull requesty a vlastní malá aplikace.</p></div>
+      <div class="card"><h3>Kontext a mantinely</h3><p>CLAUDE.md, memory, plánovací režimy, oprávnění a hooks. Naučíte se agenta vést a zastavit, když se vzdaluje od zadání.</p></div>
+      <div class="card"><h3>Integrace a automatizace</h3><p>Custom commands, skills, MCP servery a multi-agentní pipeline sdílené napříč týmem.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <span class="eyebrow">Toto školení vám pomůže</span>
+    <h2>Konkrétní výstupy kurzu</h2>
+    <ul class="outs">
+      <li>Pochopit principy fungování LLM a architekturu agentů</li>
+      <li>Nastavit a používat Claude Code v IDE i v terminálu</li>
+      <li>Vytvořit kvalitní CLAUDE.md a spravovat project/user memory</li>
+      <li>Navrhnout a vynucovat guardrails, plánovací režimy a bezpečnostní omezení</li>
+      <li>Vyvíjet a testovat kód s pomocí agentů v TDD workflow</li>
+      <li>Implementovat hooks, custom commands a skills pro týmovou spolupráci</li>
+      <li>Nasadit a spravovat MCP servery a multi-agentní pipeline</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow">Pro koho</span>
+    <h2>Pro vývojáře a technické role, které chtějí agentní vývoj v praxi</h2>
+    <ul class="aud">
+      <li>Vývojáři integrující AI do vývojového workflow</li>
+      <li>DevOps/Platform inženýři spravující MCP a serverové integrace</li>
+      <li>Tech lídři a architekti navrhující agentní řešení</li>
+      <li>QA inženýři a automatizační specialisté</li>
+    </ul>
+    <p class="note"><b>Předpoklady:</b> zkušenost s vývojem software, rutinní používání verzovacího systému Git a znalost některého IDE (VS Code, JetBrains…). Kurz jde do pokročilých témat agentního vývoje.</p>
+    <p class="note"><b>Nejste vývojář?</b> Pro tvorbu aplikací a automatizací bez psaní kódu je určený kurz <a href="https://www.skoleni-ict.cz/kurz/Claude-AI-vibe-coding-a-tvorba-aplikaci-bez-programovani-CLVC.aspx">Claude AI – vibe coding (CLVC)</a>.</p>
+    <p class="note"><b>Jazyky a technologie:</b> kurz je jazykově i frameworkově univerzální. Cvičení mohou využívat například projekty v JavaScriptu/TypeScriptu. U privátního kurzu na míru lze ukázky přizpůsobit stacku, který ve vývoji skutečně používáte.</p>
+    <p class="note"><b>Nástroje během školení:</b> využijeme licence ICT Pro s přístupem ke Claude Code. Každý účastník si založí vlastní bezplatný účet, ke kterému mu po dobu výuky přiřadíme licenci. Bude k dispozici i pro samostatné testování v týdnu po kurzu. Pokud účet máte nebo si ho založíte předem, ušetříte čas na začátku.</p>
+  </div>
+</section>
+
+<section class="alt" id="osnova">
+  <div class="wrap">
+    <span class="eyebrow">Osnova</span>
+    <h2>Od principů agentů po vlastní aplikaci</h2>
+    <p class="lead" style="margin-bottom:34px">Klikněte na blok a uvidíte detail.</p>
+
+    <details open><summary><span><span class="num">01</span>Od chatu k agentům</span></summary>
+      <ul><li>Historie LLM</li><li>Vnitřní fungování LLM</li><li>Co je to agent a z čeho se skládá</li></ul></details>
+    <details><summary><span><span class="num">02</span>Claude Code v IDE a v terminálu</span></summary>
+      <ul><li>Instalace pluginu (VS Code / JetBrains)</li><li>Inline edity vs. side-panel conversations</li><li>CLI workflow a kdy je rychlejší než IDE</li><li>Vývoj bez nahlížení do kódu</li></ul></details>
+    <details><summary><span><span class="num">03</span>Kontext pro agenta: CLAUDE.md a memory</span></summary>
+      <ul><li>Proč kontext určuje kvalitu výstupu</li><li>Struktura dobrého CLAUDE.md</li><li>Auto-memory, project vs. user memory</li></ul></details>
+    <details><summary><span><span class="num">04</span>Jak na správný prompt</span></summary>
+      <ul><li>Co dělá prompt efektivním pro agenta</li><li>Specificita, příklady, constraints, verification asks</li><li>Iterace promptu v průběhu úkolu</li></ul></details>
+    <details><summary><span><span class="num">05</span>Navigace neznámým kódem</span></summary>
+      <ul><li>Delegace „jak to tu funguje?“ agentovi</li><li>Kdy věřit syntéze a kdy ověřovat</li><li>Namátková kontrola tvrzení o architektuře</li></ul></details>
+    <details><summary><span><span class="num">06</span>Plánování a mantinely pro agenty</span></summary>
+      <ul><li>Plan mode a domluva na změně před implementací</li><li>Malé kroky a iterace</li><li>Scope control: jak zastavit agenta u nesouvisejících refaktoringů</li></ul></details>
+    <details><summary><span><span class="num">07</span>Jak dělat code review kódu od agenta</span></summary>
+      <ul><li>Čtení AI-generovaných diffů</li><li>Halucinování a vymyšlená API</li><li>Review fatigue a jak jí čelit</li></ul></details>
+    <details><summary><span><span class="num">08</span>Testy, TDD a Git workflow</span></summary>
+      <ul><li>Proč jsou testy při AI-shippingu ještě důležitější</li><li>TDD workflow s agentem</li><li>Review AI-generovaných testů se stejnou skepsí jako u kódu</li><li>Tvorba pull requestů přes gh CLI</li><li>AI-assisted diff review</li></ul></details>
+    <details><summary><span><span class="num">09</span>Autonomie a guardrails</span></summary>
+      <ul><li>Spektrum autonomie agenta: default, acceptEdits, plan, auto, bypassPermissions</li><li>Auto mode a konfigurace autoMode.environment</li><li>--dangerously-skip-permissions a managed settings pro tým</li></ul></details>
+    <details><summary><span><span class="num">10</span>Hooks a built-in příkazy</span></summary>
+      <ul><li>Pre/post-action hooks (formatter, linter, vlastní pravidla)</li><li>Hook events: PreToolUse, PostToolUse, Stop a další</li><li>Hooks pro vynucení projektových konvencí</li><li>/loop a /schedule: opakovaná a naplánovaná práce</li><li>Context management: /clear, /compact, /memory</li><li>Session konfigurace: /model, /config, /permissions</li></ul></details>
+    <details><summary><span><span class="num">11</span>Custom commands</span></summary>
+      <ul><li>Anatomie custom commandu v .claude/commands/</li><li>$ARGUMENTS templating</li><li>Sdílení příkazů napříč týmem</li></ul></details>
+    <details><summary><span><span class="num">12</span>Používání a tvorba skills</span></summary>
+      <ul><li>Co je skill a jak se liší od commandu</li><li>Discovery: jak agent pozná, že skill existuje</li><li>Aplikace skillů na reálné úkoly</li><li>Struktura skillu (metadata v hlavičce, obsah, příklady)</li><li>Description jako trigger</li><li>Packaging a distribuce týmu</li></ul></details>
+    <details><summary><span><span class="num">13</span>MCP servery: použití a vlastní server</span></summary>
+      <ul><li>MCP mental model</li><li>Confluence MCP server</li><li>MCP vs. obyčejné CLI</li><li>MCP protokol do hloubky</li><li>Struktura serveru a tool definitions</li></ul></details>
+    <details><summary><span><span class="num">14</span>Multi-agent workflow a spec-driven development</span></summary>
+      <ul><li>Sub-agents: planner / executor / verifier</li><li>Superpowers plugin a get-shit-done (gsd)</li><li>Kdy multi-agent pipeline dává smysl a kdy ne</li></ul></details>
+    <details><summary><span><span class="num">15</span>Remote control a Claude Code channels</span></summary>
+      <ul><li>Claude Code odkudkoli (mobil, druhý stroj, on-call)</li><li>Channel pluginy (Telegram a další)</li></ul></details>
+    <details><summary><span><span class="num">16</span>Stavba vlastní aplikace end-to-end</span></summary>
+      <ul><li>Nastavení vlastního malého projektu</li><li>Kompletní workflow: kontext → plan → test → PR</li><li>Shrnutí úskalí a firemního nasazení</li></ul></details>
+  </div>
+</section>
+
+<section id="terminy">
+  <div class="wrap">
+    <span class="eyebrow">Termíny a cena</span>
+    <h2>Vyberte si termín</h2>
+    <p class="lead">Všechny vypsané termíny mají stejnou cenu. Formu výuky (v učebně, nebo online) zvolíte v průběhu objednávky.</p>
+
+    <table>
+      <thead><tr><th>Termín</th><th>Místo</th><th>Forma</th><th>Cena</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><b>18.–19. 2. 2027</b></td><td>Praha</td><td><span class="tag">Hybridně</span></td><td>15 800 Kč<small>19 118 Kč vč. DPH</small></td><td><a class="btn order" href="https://www.skoleni-ict.cz/kurz/Claude-Code-autonomni-agentni-vyvoj-MCP-integrace-CLPRG1.aspx">Objednat</a></td></tr>
+        <tr><td><b>13.–14. 5. 2027</b></td><td>Praha</td><td><span class="tag">Hybridně</span></td><td>15 800 Kč<small>19 118 Kč vč. DPH</small></td><td><a class="btn order" href="https://www.skoleni-ict.cz/kurz/Claude-Code-autonomni-agentni-vyvoj-MCP-integrace-CLPRG1.aspx">Objednat</a></td></tr>
+        <tr><td><b>5.–6. 8. 2027</b></td><td>Praha</td><td><span class="tag">Hybridně</span></td><td>15 800 Kč<small>19 118 Kč vč. DPH</small></td><td><a class="btn order" href="https://www.skoleni-ict.cz/kurz/Claude-Code-autonomni-agentni-vyvoj-MCP-integrace-CLPRG1.aspx">Objednat</a></td></tr>
+      </tbody>
+    </table>
+
+    <div class="price">
+      <div class="card big">
+        <p>Cena za osobu</p>
+        <div class="amount">15 800 Kč <small>bez DPH</small></div>
+        <p>19 118 Kč včetně 21 % DPH</p>
+      </div>
+      <div class="card">
+        <ul>
+          <li>2 dny výuky, 9:00–17:00</li>
+          <li>Účast v učebně v Praze, nebo online</li>
+          <li>Licence ke Claude Code po dobu kurzu a týden po něm</li>
+          <li>Certifikát ICT Pro po úspěšném dokončení</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small">Praha: Líbalova 1, Chodov (budova Opatov Park, 1. poschodí). Privátní školení na míru lze uspořádat v učebně, u vás ve firmě i online, také v angličtině.</p>
+  </div>
+</section>
+
+<section class="alt faq">
+  <div class="wrap">
+    <span class="eyebrow">Časté dotazy</span>
+    <h2>Než se rozhodnete</h2>
+    <div style="margin-top:30px">
+      <details><summary>Pro koho je kurz určený?</summary><p>Pro vývojáře, kteří chtějí Claude Code nasadit do každodenní praxe, včetně CLI, CLAUDE.md, hooks, skills a MCP integrací.</p></details>
+      <details><summary>Jaké znalosti potřebuji?</summary><p>Praktickou zkušenost s vývojem software, rutinní práci s Gitem a znalost některého IDE. Kurz jde do pokročilých témat agentního vývoje.</p></details>
+      <details><summary>Je kurz aktuální?</summary><p>Podle pořadatele lektor přináší nejnovější tipy a obsah přizpůsobuje zaměření skupiny.</p></details>
+      <details><summary>Potřebuji vlastní notebook?</summary><p>V prezenční výuce ne. Učebny jsou vybavené počítačem pro každého účastníka se vším potřebným.</p></details>
+      <details><summary>Dostanu po kurzu osvědčení?</summary><p>Ano. Po úspěšném dokončení školení získáte certifikát ICT Pro o absolvování.</p></details>
+      <details><summary>Chceme školení pro celý tým.</summary><p>Připravíme privátní školení na míru: obsah i délku upravíme podle potřeb týmu. Pro firmy je možné využít dotaci Vzdělávání pro firmy. Napište nám na kontakt níže.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Zapojte Claude Code do vývoje řízeně</h2>
+    <p>Vyberte si termín v Praze a objednejte na stránce kurzu.</p>
+    <div class="cta-row">
+      <a class="btn dark" href="#terminy">Vybrat termín a objednat</a>
+    </div>
+    <div class="contact">
+      Dotazy: Klára Homolková · <a href="tel:+420775864951">+420 775 864 951</a> · <a href="mailto:klara.homolkova@ictpro.cz">klara.homolkova@ictpro.cz</a>
+    </div>
+  </div>
+</section>
+
+<section class="legal" id="podminky">
+  <div class="wrap">
+    <span class="eyebrow">Obchodní podmínky</span>
+    <h2>Obchodní podmínky</h2>
+    <ol class="toc">
+      <li><a href="https://www.skoleni-ict.cz/kurzy_plat_podminky.aspx#Zakladni-Ustanoveni">Základní ustanovení</a></li>
+      <li><a href="https://www.skoleni-ict.cz/kurzy_plat_podminky.aspx#Prihlaseni">Přihlášení do kurzu</a></li>
+      <li><a href="https://www.skoleni-ict.cz/kurzy_plat_podminky.aspx#Platebni-podminky">Platební podmínky</a></li>
+      <li><a href="https://www.skoleni-ict.cz/kurzy_plat_podminky.aspx#Storno">Storno podmínky</a></li>
+      <li><a href="https://www.skoleni-ict.cz/kurzy_plat_podminky.aspx#Organizace">Organizace kurzů</a></li>
+      <li><a href="https://www.skoleni-ict.cz/kurzy_plat_podminky.aspx#Napln">Náplň kurzů</a></li>
+      <li><a href="https://www.skoleni-ict.cz/kurzy_plat_podminky.aspx#Reklamace">Reklamační řád</a></li>
+      <li><a href="https://www.skoleni-ict.cz/kurzy_plat_podminky.aspx#Zaruka">Záruka získaných znalostí</a></li>
+      <li><a href="https://www.skoleni-ict.cz/kurzy_plat_podminky.aspx#Organizacni-zmeny">Organizační změny</a></li>
+      <li><a href="https://www.skoleni-ict.cz/kurzy_plat_podminky.aspx#Autorska-prava">Ochrana autorských práv</a></li>
+      <li><a href="https://www.skoleni-ict.cz/kurzy_plat_podminky.aspx#Osobni-udaje">Ochrana osobních údajů</a></li>
+    </ol>
+
+    <h3>Základní ustanovení</h3>
+    <p>Tyto všeobecné obchodní podmínky (dále jen "VOP") upravují vztahy mezi smluvními stranami, kdy na jedné straně je společnost ICT Pro, s. r. o., IČ 46971441, DIČ CZ46971441, se sídlem Sochorova 3209/38, 616 00 Brno-Žabovřesky, zapsaná v obchodním rejstříku vedeném v Brně, sp. zn. 7301 C jako prodávající (dále jen "ICT Pro") a na straně druhé je zákazník (dále jen "Zákazník").</p>
+    <p>Podrobné informace o ICT Pro jsou uvedeny na webové stránce https://www.ictpro.cz v sekci "O firmě".</p>
+    <p>Zákazník podáním objednávky potvrzuje, že se před uzavřením smlouvy seznámil s těmito VOP, a že s nimi výslovně souhlasí, a to ve znění platném a účinném v momentě odeslání objednávky.</p>
+    <p>Zákazník si je vědom, že mu koupí produktů, jež jsou v obchodní nabídce ICT Pro, nevznikají žádná práva na používání registrovaných značek, obchodních názvů, firemních log, aj. ICT Pro nebo smluvních partnerů ICT Pro, není-li v konkrétním případě zvláštní smlouvou sjednáno jinak.</p>
+    <p>Zákazník se rovněž zavazuje, že získané materiály nebude šířit dál a poskytovat třetím stranám anebo je využívat ke své vlastní obdobné obchodní činnosti (vzdělávání).</p>
+
+    <h3>Přihlášení do kurzu</h3>
+    <p>Přihlášky na kurzy zajišťované školicím centrem ICT Pro jsou přijímány e-mailem nebo prostřednictvím formuláře na webových stránkách. Elektronické přihlášky jsou považovány za závazné. Zařazení všech přihlášených je prováděno podle pořadí došlých objednávek.</p>
+    <p>Po přihlášení obdrží Zákazník obratem automatické potvrzení o přijetí přihlášky. Nejpozději jeden až dva týdny před zahájením kurzu obdrží Zákazník závazné potvrzení termínu spolu s pozvánkou a dalšími upřesňujícími detaily. V případě, že kapacita zvoleného kurzu je již vyčerpána, budete kontaktováni zákaznickým servisem s nabídkou alternativních termínů konání.</p>
+
+    <h3>Platební podmínky</h3>
+    <p>Po potvrzení objednávky a termínu školení obdrží Zákazník proforma fakturu na úhradu kurzovného. Platbu probíhá bankovním převodem.</p>
+    <p>Služby poskytnuté našim stálým Zákazníkům (právnickým osobám) fakturujeme po skončení kurzu, poté co máme jistotu, že vše proběhlo v pořádku a k plné spokojenosti našich Zákazníků. Šetříme tak sobě i našim Zákazníkům čas se zpracováváním zálohových faktur. Fakturu je Zákazník povinen uhradit nejpozději ke dni splatnosti, tj. zpravidla do 14 dnů, pokud není předem dohodnuto jinak.</p>
+    <p>Ceny kurzů zpravidla zahrnují:</p>
+    <ul>
+      <li>služby kvalifikovaného školitele,</li>
+      <li>přípravu školení, popřípadě i přizpůsobení osnovy požadavkům Zákazníka,</li>
+      <li>knižní publikaci k danému tématu, případně studentský manuál v tištěné nebo elektronické podobě (je-li to uvedené ve specifikaci kurzu pod osnovou),</li>
+      <li>zajištění dokumentace ke školení (prezenční listiny apod.),</li>
+      <li>vydání certifikátu o absolvování kurzu,</li>
+      <li>zabezpečení výstupů a zpětné vazby pro zadavatele (na vyžádání),</li>
+      <li>psací potřeby (poznámkový blok a tužka),</li>
+      <li>oběd (ve vybraných restauracích); v případě, že je v ceně kurzu,</li>
+      <li>občerstvení o přestávkách (káva, čaj, sladké a slané pochutiny, minerálky apod.),</li>
+      <li>využívání našich vzdělávacích prostor, strojový čas počítačů atd.</li>
+    </ul>
+    <h4>Pro držitele karet Sphere</h4>
+    <p>Pokud jste držiteli platné aktivované karty Sphere, máte nárok na slevu ve výši 10 % z běžné ceny kurzu a slevu 15 % u karet typu VIP. Slevu Sphere nelze kombinovat s dalšími slevami nebo cenově zvýhodněnými akcemi ICT Pro s.r.o. Cenová zvýhodnění kartou Sphere lze uplatnit na otevřené kurzy pro veřejnost, nikoli pro objednání firemního kurzu pro skupinu zájemců z konkrétní společnosti.</p>
+    <p>Pro uplatnění slevy musíte zadat číslo Vaší karty Sphere do pole „Poznámka“ v přihlašovacím formuláři, pokud se hlásíte přes naše webové stránky, případně uvést do emailu, pokud se hlásíte prostřednictvím emailu. My Vám následně po ověření platnosti karty budeme automaticky účtovat sníženou cenu školení o danou výši slevy.</p>
+
+    <h3>Storno podmínky</h3>
+    <h4>Kurzy a semináře</h4>
+    <p>Bezplatné zrušení kurzu (storno) nebo přesun konání kurzu přijímáme písemně pět a více pracovních dnů před začátkem kurzu. Výjimkou jsou kurzy z oblasti Oracle, Cisco Systems, Citrix, IBM, JBoss, ITIL, Prince2, Sybase, VMware, kde je nutný přesun nebo storno minimálně deset pracovních dnů před datem konání.</p>
+    <p>Pokud Zákazník oznámí svou neúčast na kurzu dva až čtyři pracovní dny před zahájením kurzu, účtujeme 50% ceny školného. Pokud je účast zrušena jeden a méně dní před zahájením školení, je účtována plná cena školení. U kurzů nezaniká nárok na bezplatné zopakování kurzu v rámci Garance získaných vědomostí. Zákazník tak může bezplatně kurz navšívit při některé z jeho pozdějších realizací.</p>
+    <p>Pokud by školení bylo pořádáno pouze pro pracovníky zákazníka a bylo by třeba je v dané chvíli odvolat, snažíme se najít jiný, pro všechny přijatelný termín. Naše zákazníky v tomto případě nijak nepenalizujeme. Pokud bychom v takovém případě vynaložili marně prostředky např. na zapůjčení techniky, ubytování lektora apod., snažíme se dohodnout se Zákazníkem na kompenzaci našich nákladů v dalším termínu kurzu.</p>
+    <p>Školicí centrum si vyhrazuje právo kurz pět dnů před začátkem odvolat (např. pro nedostatek řádně přihlášených studentů). V takovém případě budou všichni zájemci neprodleně informováni a bude s nimi dohodnut náhradní termín konání kurzu. V případě přihlášení studenta na kurz, na který není mnoho zájemců, snažíme se dohodnout na individuálním uzavřeném kurzu za co nejvýhodnějších podmínek pro Zákazníka a přijatelných podmínek pro nás.</p>
+    <h4>Testy a zkoušky</h4>
+    <p>Storno nebo přesun konání testů registrovaných prostřednictvím ICT Pro je možné učinit pouze písemně el.formou, a to nejpozději dva pracovní dny předem a to do 16:00.</p>
+    <h4>Konference a události</h4>
+    <p>Bezplatné storno konference nebo události přijímáme písemně více jak 14 pracovních dnů před začátkem konference nebo události.</p>
+
+    <h3>Organizace kurzů</h3>
+    <p>Školení standardně probíhají v učebnách Školicího centra ICT Pro v Brně, na ulici Sochorova 38, nebo v Praze, na ulici Líbalova 1. Po vzájemné dohodě pořádáme běžně kurzy i ve školicích prostorách Zákazníka, případně v učebnách našich partnerských výukových středisek nebo v námi či Zákazníkem pronajatých prostorách. Místa konání kurzů školicího centra naleznete na webových stránkách ICT Pro v sekci „Kontakt“.</p>
+
+    <h3>Náplň kurzů</h3>
+    <h4>Úvodní ustanovení</h4>
+    <p>Nabízený obsah standardních kurzů, zveřejněných na našem webovém portále, garantujeme pouze za předpokladu standardního průběhu kurzu a dodržení všech vstupních předpokladů pro účast na školení všemi účastníky.</p>
+    <h4>Flexibilita obsahu</h4>
+    <p>Vzhledem k tomu, že naše školení jsou interaktivní a lektoři často reagují na individuální potřeby a požadavky účastníků, může dojít k operativnímu přidání nových témat do výuky nad rámec původního programu nebo ke změnám v obsahu a tempu probírané látky, aby byly lépe splněny potřeby dané školené skupiny. Tato změna může zahrnovat i přizpůsobení tempa a obsahu kurzu možnostem, dosavadním zkušenostem a vstupním znalostem většiny z dané cílové skupiny.</p>
+    <h4>Garance pokrytí náplně kurzů</h4>
+    <p>V důsledku výše popsané flexibility může během školení dojít k úpravě náplně kurzu.</p>
+    <p>Například v situaci, kdy pomalejší tempo skupiny bude vyžadovat více času věnovanému základním tématům a časová dotace následně neumožní věnovat se pokročilým tématům na konci školení.</p>
+    <p>Zaručujeme však, že v průběhu veřejného školení bude probráno alespoň 75% z nabízeného obsahu. Toto ujištění neplatí, pokud nedodržení plného obsahu kurzu vychází z výslovného přání všech účastníků.</p>
+    <h4>Kompenzace</h4>
+    <p>Pokud bude během veřejného školení probráno méně než 75% z předem deklarovaného obsahu a nebude toto nedodržení způsobeno požadavky účastníků, či nároky na flexibilitu, zavazujeme se k dohodě s dotčeným klientem o adekvátní kompenzaci za nenaplněné vzdělávací cíle.</p>
+
+    <h3>Reklamační řád</h3>
+    <h4>Nárok na uplatnění reklamace</h4>
+    <h5>Pozdní příchod lektora o více než 15 minut</h5>
+    <p>Je-li pozdní příchod lektora způsoben vlivy, jež nebyl schopný ovlivnit (zpoždění hromadných dopravních prostředků, dopravní nehoda na cestě, okolnosti způsobené vyšší mocí), nejedná se o pochybení ze strany lektora. Zameškaný čas je možné po dohodě lektora s účastníky nahradit například prodloužením délky školení.</p>
+    <h5>Nedostatečná znalost problematiky</h5>
+    <p>Výklad se odvíjí od osnovy kurzu. Tvoří-li lektor výklad neustálým doplňováním svých vlastních znalostí (vyhledávání základních informací o probírané problematice, vyhledávání příkladů) nebo podává-li lektor mylné či smyšlené informace, jedná se o nedostatečnou znalost problematiky.</p>
+    <p>Jestliže však lektor (po domluvě s účastníky kurzu) probírá látku nad rámec osnovy, není vyhledávání si informací a příprava příkladu v průběhu kurzu pokládáno za pochybení lektora. Lektor však musí být schopen zhodnotit, zda se nejedná o komplikovanou přípravu, která by zabrala příliš mnoho času.</p>
+    <h5>Nefunkční hardware v učebnách ICT Pro</h5>
+    <p>Výjimka: ICT Pro nenese odpovědnost za hardware v externích prostorách Zákazníka a za vlastní techniku účastníků kurzu.</p>
+    <h5>Nezajištění lektora</h5>
+    <p>Výjimka: ICT Pro nenese odpovědnost za zásah vyšší moci (např. úmrtí lektora, náhlá nemoc, dopravní nehoda apod.)</p>
+    <h4>Zánik nároku na uplatnění reklamace</h4>
+    <p>Jestliže je pochybení na straně Zákazníka, zaniká Zákazníkovi nárok na uplatnění reklamace.</p>
+    <p>Pro úspěšné absolvování kurzu je potřeba, aby Zákazník splňoval podmínku Předpokládaných znalostí. Předpokládané znalosti pro daný kurz jsou nezbytné pro správné pochopení výkladu. Předpokládané znalosti naleznete vypsány pod osnovou většiny kurzů. Nemá-li nebo nerespektuje-li Zákazník Předpokládané znalosti a přihlásí se do kurzu, není nepřínosné absolvování kurzu Zákazníkem selháním lektora, a tudíž nemá Zákazník nárok na uplatnění reklamace.</p>
+
+    <h3>Záruka získaných znalostí</h3>
+    <p>Záruka získaných znalostí představuje exkluzivní výhodu určenou všem absolventům standardních otevřených kurzů pořádaných školicím centrem ICT Pro v jejích interních prostorách či na jejích online kurzech. Princip této služby spočívá v možnosti bezplatného zopakování si již absolvovaného kurzu. Podmínkou je nutná registrace do dvanácti měsíců od posledního dne konání absolvovaného školení.</p>
+    <p>Není možné využívat této garance pro přechod na vyšší verzi školeného produktu. Zákazník opakovaného kurzu již neobdrží bezplatně publikaci či manuál ke školení.</p>
+
+    <h3>Organizační změny</h3>
+    <p>Školicí centrum ICT Pro si vyhrazuje právo přesunout datum konání kurzu z důvodů, které nemůže ovlivnit (zásah vyšší moci, přerušení dodávky proudu, náhlé onemocnění lektora atd.)</p>
+    <p>Školicí centrum ICT Pro si rovněž vyhrazuje právo neuskutečnit plánovaný kurz v původně nabízeném termínu a to případě, že není závazně přihlášeno potřebné minimum účastníků. O této skutečnosti bude Zákazník informován nejpozději pět pracovních dní před začátkem kurzu. Toto se nevztahuje na kurzy s označením Garantovaný termín.</p>
+
+    <h3>Ochrana autorských práv</h3>
+    <p>Je výslovně zakázáno bez předchozího písemného souhlasu společnosti ICT Pro pořizovat a sdílet audio/video nahrávky jak prezenčních, tak i online kurzů. Porušení tohoto ustanovení může být sankcionováno smluvní pokutou ve výši 100 000 Kč.</p>
+
+    <h3>Ochrana osobních údajů</h3>
+    <p>ICT Pro prohlašuje, že všechny zákazníkem poskytnuté osobní údaje budou shromažďovány a zpracovány pouze pro účely poskytované služby v rámci ICT Pro, která se zavazuje nakládat s nimi v souladu se zákonem č. 101/2000 Sb. Právní základ zpracování osobních údajů splnění povinnosti chránit osobní údaje podle ZOOU (do 24. 5. 2018) a podle GDPR – General Data Protection Regulation (od 25. 5. 2018).</p>
+    <p>Zákazník podáním přihlášky prohlašuje, že v souladu se zákonem č. 101/2000 Sb., o ochraně osobních údajů, souhlasí se zpracování veškerých svých osobních údajů uvedených v přihlášce, které poskytl ICT Pro, za účelem uzavření smluvního vztahu.</p>
+    <p>Podrobné informace týkající se zpracování osobních údajů jsou uvedeny v samostatném dokumentu <a href="https://www.skoleni-ict.cz/ofirme_osobni_udaje.aspx">PROHLÁŠENÍ O OCHRANĚ SOUKROMÍ.</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Pořadatel: ICT Pro s.r.o. · <a href="https://www.skoleni-ict.cz/">www.skoleni-ict.cz</a> · <a href="mailto:skoleni@ictpro.cz">skoleni@ictpro.cz</a> · +420 517 546 191<br>
+    Údaje o kurzu dle <a href="https://www.skoleni-ict.cz/kurz/Claude-Code-autonomni-agentni-vyvoj-MCP-integrace-CLPRG1.aspx">oficiální stránky kurzu</a>. Termíny a ceny se mohou měnit.
+  </div>
+</footer>
+
+<script>
+// Předá UTM parametry z kampaně na odkazy "Objednat" (pro měření konverzí)
+(function(){
+  var p=new URLSearchParams(location.search), keep=new URLSearchParams();
+  ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','gclid','fbclid'].forEach(function(k){if(p.get(k))keep.set(k,p.get(k))});
+  var qs=keep.toString(); if(!qs) return;
+  document.querySelectorAll('a.order').forEach(function(a){a.href+= (a.href.indexOf('?')>-1?'&':'?')+qs});
+})();
+</script>
+</body>
+</html>
