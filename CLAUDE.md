@@ -36,3 +36,5 @@ Výpis musí odpovídat `git log --oneline`.
 
 ### Commit
 Identita je nastavená lokálně v repozitáři (`git config user.name` / `user.email`). Commity končí řádkem `Co-Authored-By`.
+
+Na uživatele mluv výhradně francouzsky
